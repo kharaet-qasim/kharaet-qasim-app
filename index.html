@@ -1,1 +1,49 @@
-
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خرائط قاسم</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+body{margin:0;font-family:Arial;background:#101820;color:white;text-align:center}
+header{background:#087d45;padding:15px}
+input,button{padding:12px;margin:5px;border:0;border-radius:8px;font-size:16px}
+button{background:#13a45c;color:white}
+#map{height:65vh;width:100%}
+</style>
+</head>
+<body>
+<header>
+<h2>خرائط قاسم</h2>
+<p>دليلك إلى الطرق حول العالم</p>
+</header>
+<input id="place" placeholder="ابحث عن مكان">
+<button onclick="searchPlace()">بحث</button>
+<button onclick="myLocation()">موقعي</button>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map=L.map('map').setView([32.616,44.024],13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'OpenStreetMap'}).addTo(map);
+let marker;
+async function searchPlace(){
+const q=document.getElementById('place').value.trim();
+if(!q)return alert('اكتب اسم المكان');
+const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(q));
+const d=await r.json();
+if(!d.length)return alert('لم يتم العثور على المكان');
+map.setView([d[0].lat,d[0].lon],15);
+if(marker)map.removeLayer(marker);
+marker=L.marker([d[0].lat,d[0].lon]).addTo(map);
+}
+function myLocation(){
+map.locate({setView:true,maxZoom:16});
+map.on('locationfound',e=>{
+if(marker)map.removeLayer(marker);
+marker=L.marker(e.latlng).addTo(map);
+});
+}
+</script>
+</body>
+</html>
